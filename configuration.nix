@@ -2,34 +2,80 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ config, pkgs, inputs, ... }:
-
 {
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
+
+let
+  sddm-astronaut =
+    (pkgs.sddm-astronaut.override {
+      embeddedTheme = "astronaut"; # or any other theme
+      themeConfig = {
+        # Customize colors and settings
+        HeaderTextColor = "#d5c4a1";
+        Background = "Backgrounds/wallhaven-yxgyyx_1920x1080.png";
+        # ... other theme configuration options
+      };
+    }).overrideAttrs
+      (oldAttrs: {
+        # Optional: Inject custom background image
+        installPhase = oldAttrs.installPhase + ''
+          chmod u+w $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/
+          cp ${./wallpaper/wallhaven-yxgyyx_1920x1080.png} \
+            $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/wallhaven-yxgyyx_1920x1080.png
+        '';
+      });
+in
+{
+
   # nvidia
   services.xserver.videoDrivers = [ "nvidia" ];
-  hardware.graphics = { enable = true; enable32Bit = true; };
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+  };
   hardware.nvidia = {
     modesetting.enable = true;
     open = true;
     nvidiaSettings = true;
     powerManagement.enable = true;
-
     package = config.boot.kernelPackages.nvidiaPackages.latest;
   };
 
   hardware.nvidia-container-toolkit.enable = true;
+  # boot.kernelParams = [
+  #  "nvidia.NVreg_PreserveVideoMemoryAllocations=1"
+  #  "nvidia.NVreg_TemporaryFilePath=/var/tmp"
+  #];
 
   # steam
-  programs.steam = { enable = true; gamescopeSession.enable = true; };
+  programs.steam = {
+    enable = true;
+  };
   programs.gamemode.enable = true;
 
-  imports =
-    [ # Include the results of the hardware scan.
-      ./hardware-configuration.nix
-    ];
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
+    ./neovim.nix
+    ./niri.nix
+  ];
 
   #enable Nix Flakes and the new nix CLI
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+
+  systemd.targets = {
+    sleep.enable = false;
+    suspend.enable = false;
+    hibernate.enable = false;
+    hybrid-sleep.enable = false;
+  };
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
@@ -42,7 +88,10 @@
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
   # activate dns
-  networking.networkmanager.insertNameservers = [ "1.1.1.1" "9.9.9.9" ];
+  networking.networkmanager.insertNameservers = [
+    "1.1.1.1"
+    "9.9.9.9"
+  ];
 
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";
@@ -61,9 +110,16 @@
   # You can disable this if you're only using the Wayland session.
   services.xserver.enable = true;
 
-  # Enable the KDE Plasma Desktop Environment.
-  services.displayManager.sddm.enable = true;
-  services.desktopManager.plasma6.enable = true;
+  # Enable the SDDM
+  services.displayManager.sddm = {
+    enable = true;
+    package = pkgs.kdePackages.sddm;
+    wayland.enable = true;
+    extraPackages = with pkgs; [
+      kdePackages.qtmultimedia # Required for video backgrounds/audio
+    ];
+    theme = "sddm-astronaut-theme";
+  };
 
   # Configure keymap in X11
   services.xserver.xkb = {
@@ -94,55 +150,118 @@
     isNormalUser = true;
     description = "DiMorgan";
     shell = pkgs.zsh;
-    extraGroups = [ "networkmanager" "wheel" ];
-    packages = with pkgs; [
-      kdePackages.kate
-    #  thunderbird
+    extraGroups = [
+      "networkmanager"
+      "wheel"
     ];
+    #packages = with pkgs; [
+    #  kdePackages.kate
+    #  thunderbird
+    #];
   };
-  
+
   # enable zsh
   programs.zsh = {
     enable = true;
     enableCompletion = true;
     autosuggestions.enable = true;
     syntaxHighlighting.enable = true;
-    interactiveShellInit = ''
-      eval "(${pkgs.starship}/bin/starship init zsh)"
-    '';
   };
 
   programs.starship.enable = true;
 
+  fonts = {
+    packages = [ pkgs.inter ];
+    fontconfig.defaultFonts = {
+      sansSerif = [ "Inter" ];
+      # serif = [ "Inter" ];   # optional
+      # keep your existing monospace setting
+    };
+  };
+
   environment.systemPackages = with pkgs; [
     # terminal tools
-    vim wget git curl htop btop neovim ripgrep fd eza bat zoxide fzf fastfetch jq tldr lazygit unzip zsh kitty starship nvtopPackages.nvidia pciutils
+    vim
+    wget
+    git
+    curl
+    htop
+    btop
+    ripgrep
+    yazi
+    fd
+    eza
+    bat
+    zoxide
+    fzf
+    fastfetch
+    jq
+    tldr
+    lazygit
+    unzip
+    zsh
+    kitty
+    starship
+    nvtopPackages.nvidia
+    pciutils
+    wl-clipboard
     # development
-    python3 uv nodejs gcc gnumake netbeans jdk21 zed-editor
+    python3
+    uv
+    nodejs
+    gcc
+    gnumake
+    netbeans
+    jdk21
+    zed-editor
     # office
-    libreoffice-qt6 hunspell hunspellDicts.id_ID
+    libreoffice-qt6
+    hunspell
+    hunspellDicts.id_ID
     # gaming
-    mangohud lutris heroic
+    mangohud
+    lutris
+    heroic
+    # theme
+    sddm-astronaut
     # others
-    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default bitwarden-desktop
+    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+    bitwarden-desktop
+    qalculate-qt
+    copyq
+    vesktop
+    spotify
   ];
 
+  # add gnome-keyring
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.sddm.enableGnomeKeyring = true;
+
+  security.polkit.enable = true;
+
+  # disable xterm
+  services.xserver.excludePackages = [ pkgs.xterm ];
+  services.xserver.desktopManager.xterm.enable = false;
+
+  # enable localsend
+  programs.localsend.enable = true;
+
   programs.direnv.enable = true;
-  programs.nh = {
-    enable = true;
-    clean.enable = true;
-    flake = "/etc/nixos/nixos-config"; # adjust to your config path
-  };
+  #programs.nh = {
+  #  enable = true;
+  #  clean.enable = true;
+  #  flake = "/etc/nixos/nixos-config"; # adjust to your config path
+  #};
 
   # flatpak
   services.flatpak.enable = true;
+
   xdg.portal = {
     enable = true;
-
-    extraPortals = with pkgs; [
-      kdePackages.xdg-desktop-portal-kde
-    ];
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   };
+
+  services.displayManager.defaultSession = "niri";
 
   # Laptop
   services.power-profiles-daemon.enable = true;
@@ -152,7 +271,11 @@
   zramSwap.enable = true;
 
   # Housekeeping
-  nix.gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 14d"; };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
   nix.optimise.automatic = true;
   boot.loader.systemd-boot.configurationLimit = 10;
 
