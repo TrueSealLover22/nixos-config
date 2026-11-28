@@ -62,6 +62,7 @@ in
     ./hardware-configuration.nix
     ./neovim.nix
     ./niri.nix
+    ./umbriel.nix
   ];
 
   #enable Nix Flakes and the new nix CLI
@@ -81,8 +82,10 @@ in
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Use latest kernel.
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  # Use zen kernel.
+  boot.kernelPackages = pkgs.linuxPackages_zen;
+  # Use upstream latest kernel
+  # boot.kernelPackages = pkgs.linuxPackages_latest;
 
   networking.hostName = "LOQ15Nix"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
@@ -154,10 +157,6 @@ in
       "networkmanager"
       "wheel"
     ];
-    #packages = with pkgs; [
-    #  kdePackages.kate
-    #  thunderbird
-    #];
   };
 
   # enable zsh
@@ -213,7 +212,6 @@ in
     gnumake
     netbeans
     jdk21
-    zed-editor
     # office
     libreoffice-qt6
     hunspell
@@ -228,9 +226,12 @@ in
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
     bitwarden-desktop
     qalculate-qt
-    copyq
     vesktop
     spotify
+    zoom-us
+    qdirstat
+    grim
+    slurp
   ];
 
   # add gnome-keyring
@@ -261,9 +262,18 @@ in
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   };
 
-  services.displayManager.defaultSession = "niri";
+  qt = {
+    enable = true;
+    platformTheme = "gnome";
+    style = "adwaita-dark";
+  };
+
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
+
+  services.displayManager.defaultSession = "umbriel";
 
   # Laptop
+  services.fwupd.enable = true;
   services.power-profiles-daemon.enable = true;
   services.thermald.enable = false;
   hardware.bluetooth.enable = true;

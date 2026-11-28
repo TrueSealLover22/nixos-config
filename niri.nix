@@ -33,13 +33,6 @@
     };
   */
 
-  qt = {
-    enable = true;
-    platformTheme = "qt5ct"; # or "qt5ct"/"gnome" if you prefer
-  };
-
-  environment.sessionVariables.NIXOS_OZONE_WL = "1";
-
   environment.systemPackages = with pkgs; [
     fuzzel # launcher
     waybar # bar
