@@ -1,13 +1,6 @@
-{ pkgs, inputs, ... }:
+{ pkgs, ... }:
 {
   home.stateVersion = "26.05"; # use the same value as system.stateVersion; don't change it later
-
-  imports = [ inputs.noctalia.homeModules.default ];
-
-  programs.noctalia = {
-    enable = true;
-    settings = { }; # optional
-  };
 
   programs.kitty = {
     enable = true;
@@ -15,12 +8,13 @@
       name = "JetBrainsMono Nerd Font";
       size = 12;
     };
-    themeFile = "Catppuccin-Mocha"; # any theme from kitty-themes
+    themeFile = "zenwritten_dark"; # any theme from kitty-themes
     settings = {
-      background_opacity = "0.8";
+      background_opacity = "1";
       confirm_os_window_close = 0;
       enable_audio_bell = false;
       scrollback_lines = 10000;
+      window_padding_width = 10;
     };
     keybindings = {
       "ctrl+shift+enter" = "new_window_with_cwd";
@@ -33,6 +27,16 @@
       user.name = "dimorgan";
       user.email = "andiahmadfahryza@gmail.com";
     };
+  };
+
+  home.pointerCursor = {
+    enable = true;
+    name = "Bibata-Modern-Classic";
+    package = pkgs.bibata-cursors;
+    size = 24;
+    gtk.enable = true;
+    x11.enable = true;
+    hyprcursor.enable = true; # sets HYPRCURSOR_THEME/SIZE for Hyprland
   };
 
   gtk = {
@@ -55,7 +59,7 @@
 
   qt = {
     enable = true;
-    platformTheme.name = "gtk";
+    platformTheme.name = "gtk3";
   };
 
   programs.bash.enable = true;

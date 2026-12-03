@@ -17,11 +17,21 @@
       '';
 
       packages.myPlugins.start = with pkgs.vimPlugins; [
-        catppuccin-nvim
+        lackluster-nvim
 
         # Treesitter with grammars built by Nix (no gcc / :TSUpdate needed)
         (nvim-treesitter.withPlugins (p: [
-          p.nix p.lua p.bash p.json p.yaml p.toml p.markdown p.vim p.vimdoc
+          p.nix
+          p.lua
+          p.java
+          p.python
+          p.bash
+          p.json
+          p.yaml
+          p.toml
+          p.markdown
+          p.vim
+          p.vimdoc
         ]))
 
         # Completion
@@ -43,16 +53,19 @@
         comment-nvim
         nvim-surround
         which-key-nvim
+        vim-visual-multi
       ];
     };
   };
 
   # Tools Neovim shells out to (language servers, formatters, search)
   environment.systemPackages = with pkgs; [
-    nixd                 # Nix language server
-    nixfmt               # Nix formatter (nixfmt-rfc-style on older nixpkgs)
-    statix               # Nix linter (optional)
+    nixd # Nix language server
+    nixfmt # Nix formatter (nixfmt-rfc-style on older nixpkgs)
+    statix # Nix linter (optional)
     lua-language-server
-    stylua       
+    stylua
+    google-java-format
+    ruff
   ];
 }

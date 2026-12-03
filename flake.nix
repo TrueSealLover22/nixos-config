@@ -2,12 +2,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    umbriel.url = "github:noctalia-dev/umbriel";
-
-    noctalia = {
-      url = "github:noctalia-dev/noctalia";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    serpantinum.url = "github:ilyamiro/serpantinum";
 
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -26,16 +21,18 @@
       self,
       nixpkgs,
       home-manager,
+      serpantinum,
       ...
     }@inputs:
     {
 
       nixosConfigurations.LOQ15Nix = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
-        specialArgs = { inherit inputs; };
+        specialArgs = { inherit inputs serpantinum; };
         modules = [
           ./configuration.nix
           home-manager.nixosModules.home-manager
+          serpantinum.nixosModules.default
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;

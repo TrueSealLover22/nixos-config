@@ -6,29 +6,10 @@
   config,
   pkgs,
   inputs,
+  serpantinum,
   ...
 }:
 
-let
-  sddm-astronaut =
-    (pkgs.sddm-astronaut.override {
-      embeddedTheme = "astronaut"; # or any other theme
-      themeConfig = {
-        # Customize colors and settings
-        HeaderTextColor = "#d5c4a1";
-        Background = "Backgrounds/wallhaven-yxgyyx_1920x1080.png";
-        # ... other theme configuration options
-      };
-    }).overrideAttrs
-      (oldAttrs: {
-        # Optional: Inject custom background image
-        installPhase = oldAttrs.installPhase + ''
-          chmod u+w $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/
-          cp ${./wallpaper/wallhaven-yxgyyx_1920x1080.png} \
-            $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/wallhaven-yxgyyx_1920x1080.png
-        '';
-      });
-in
 {
 
   # nvidia
@@ -51,6 +32,22 @@ in
   #  "nvidia.NVreg_TemporaryFilePath=/var/tmp"
   #];
 
+  hardware.cpu.amd.ryzen-smu.enable = true;
+
+  systemd.services.ryzenadj-tune = {
+    description = "Apply Ryzen CPU power limits";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "systemd-modules-load.service" ];
+
+    serviceConfig.Type = "oneshot";
+    script = ''
+      ${pkgs.ryzenadj}/bin/ryzenadj \
+        --stapm-limit=45000 \
+        --fast-limit=60000 \
+        --slow-limit=45000
+    '';
+  };
+
   # steam
   programs.steam = {
     enable = true;
@@ -61,8 +58,7 @@ in
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ./neovim.nix
-    ./niri.nix
-    ./umbriel.nix
+    ./hyprland.nix
   ];
 
   #enable Nix Flakes and the new nix CLI
@@ -79,11 +75,27 @@ in
   };
 
   # Use the systemd-boot EFI boot loader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
 
-  # Use zen kernel.
-  boot.kernelPackages = pkgs.linuxPackages_zen;
+  boot = {
+    plymouth = {
+      enable = true;
+      theme = "rings";
+      themePackages = with pkgs; [
+        (adi1090x-plymouth-themes.override { selected_themes = [ "rings" ]; })
+      ];
+    };
+    loader.systemd-boot.enable = true;
+    loader.efi.canTouchEfiVariables = true;
+    kernelPackages = pkgs.linuxPackages_zen;
+    consoleLogLevel = 3;
+    kernelParams = [
+      "quiet"
+      "splash"
+      "udev.log_priority=3"
+    ];
+    loader.timeout = 0; # hides the boot menu; hold a key at boot to show it
+  };
+
   # Use upstream latest kernel
   # boot.kernelPackages = pkgs.linuxPackages_latest;
 
@@ -95,6 +107,8 @@ in
     "1.1.1.1"
     "9.9.9.9"
   ];
+
+  services.upower.enable = true;
 
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";
@@ -113,22 +127,34 @@ in
   # You can disable this if you're only using the Wayland session.
   services.xserver.enable = true;
 
-  # Enable the SDDM
-  services.displayManager.sddm = {
-    enable = true;
-    package = pkgs.kdePackages.sddm;
-    wayland.enable = true;
-    extraPackages = with pkgs; [
-      kdePackages.qtmultimedia # Required for video backgrounds/audio
-    ];
-    theme = "sddm-astronaut-theme";
-  };
-
   # Configure keymap in X11
   services.xserver.xkb = {
     layout = "us";
     variant = "";
   };
+
+  # Display manager
+  services.displayManager.sddm = {
+    enable = true;
+    theme = "serpentarium";
+    wayland.enable = true; # Optional: for Wayland sessions
+
+    # Crucial for Qt6: Use the KDE/Qt6 build of SDDM to fix missing
+    # cursors and module errors.
+    package = pkgs.kdePackages.sddm;
+
+    # Required dependencies for Qt6 themes
+    extraPackages = [
+      pkgs.kdePackages.qtsvg
+      pkgs.kdePackages.qtdeclarative
+      pkgs.kdePackages.qt5compat
+    ];
+  };
+
+  # programs.qylock = {
+  #   enable = true;
+  #   theme = "material-you-dark"; # any directory name under the repo's themes/
+  # };
 
   # Enable CUPS to print documents.
   services.printing.enable = true;
@@ -165,18 +191,29 @@ in
     enableCompletion = true;
     autosuggestions.enable = true;
     syntaxHighlighting.enable = true;
+    histSize = 10000;
+    shellAliases = {
+      ll = "ls -lah";
+      rebuild = "sudo nixos-rebuild switch";
+    };
+    ohMyZsh = {
+      enable = true;
+      theme = "robbyrussell";
+      plugins = [
+        "git"
+        "sudo"
+      ];
+    };
   };
 
   programs.starship.enable = true;
 
-  fonts = {
-    packages = [ pkgs.inter ];
-    fontconfig.defaultFonts = {
-      sansSerif = [ "Inter" ];
-      # serif = [ "Inter" ];   # optional
-      # keep your existing monospace setting
-    };
-  };
+  fonts.packages = with pkgs; [
+    nerd-fonts.jetbrains-mono
+    inter
+    noto-fonts
+    noto-fonts-color-emoji
+  ];
 
   environment.systemPackages = with pkgs; [
     # terminal tools
@@ -197,6 +234,7 @@ in
     jq
     tldr
     lazygit
+    zip
     unzip
     zsh
     kitty
@@ -204,6 +242,7 @@ in
     nvtopPackages.nvidia
     pciutils
     wl-clipboard
+    tesseract
     # development
     python3
     uv
@@ -211,8 +250,9 @@ in
     gcc
     gnumake
     netbeans
-    jdk21
+    jdk25
     # office
+    onlyoffice-desktopeditors
     libreoffice-qt6
     hunspell
     hunspellDicts.id_ID
@@ -220,9 +260,9 @@ in
     mangohud
     lutris
     heroic
-    # theme
-    sddm-astronaut
-    # others
+    # login theme
+    (callPackage ./serpentarium.nix { })
+    # other
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
     bitwarden-desktop
     qalculate-qt
@@ -232,11 +272,18 @@ in
     qdirstat
     grim
     slurp
+    serpantinum.packages.${pkgs.stdenv.hostPlatform.system}.default
+    serpantinum.packages.${pkgs.stdenv.hostPlatform.system}.ski
+    nvidia-vaapi-driver
+    matugen
+    mpvpaper
+    ryzenadj
+    qt6.qtdeclarative
   ];
 
   # add gnome-keyring
   services.gnome.gnome-keyring.enable = true;
-  security.pam.services.sddm.enableGnomeKeyring = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
 
   security.polkit.enable = true;
 
@@ -268,9 +315,15 @@ in
     style = "adwaita-dark";
   };
 
-  environment.sessionVariables.NIXOS_OZONE_WL = "1";
+  environment.sessionVariables = {
+    NIXOS_OZONE_WL = "1"; # Electron/Chromium apps use native Wayland
+    LIBVA_DRIVER_NAME = "nvidia"; # VA-API via nvidia-vaapi-driver
+    __GLX_VENDOR_LIBRARY_NAME = "nvidia";
+    NVD_BACKEND = "direct";
+    _JAVA_AWT_WM_NONREPARENTING = "1";
+  };
 
-  services.displayManager.defaultSession = "umbriel";
+  services.displayManager.defaultSession = "hyprland";
 
   # Laptop
   services.fwupd.enable = true;
