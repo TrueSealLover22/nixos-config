@@ -42,11 +42,11 @@ local function setup(name, opts)
 	end
 end
 
-pcall(vim.cmd.colorscheme, "lackluster")
+pcall(vim.cmd.colorscheme, "zenbones")
 
 setup("nvim-tree")
 setup("gitsigns")
-setup("lualine", { options = { theme = "lackluster" } })
+setup("lualine", { options = { theme = "zenbones" } })
 setup("nvim-autopairs")
 setup("Comment")
 setup("nvim-surround")

@@ -17,7 +17,8 @@
       '';
 
       packages.myPlugins.start = with pkgs.vimPlugins; [
-        lackluster-nvim
+        lush-nvim
+        zenbones-nvim
 
         # Treesitter with grammars built by Nix (no gcc / :TSUpdate needed)
         (nvim-treesitter.withPlugins (p: [

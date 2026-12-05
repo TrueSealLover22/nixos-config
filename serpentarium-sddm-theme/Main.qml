@@ -8,17 +8,16 @@ Rectangle {
     height: 1080
     color: root.cBase
 
-    // ---- Obsidian palette ----
-    readonly property color cText: config.text || "#e0e0e0"
-    readonly property color cTextDim: config.textDim || "#b3b3b3"
-    readonly property color cMuted: config.muted || "#808080"
-    readonly property color cRaised: config.raised || "#4d4d4d"
-    readonly property color cSurface: config.surface || "#333333"
-    readonly property color cContainer: config.container || "#1a1a1a"
-    readonly property color cCard: config.card || "#0d0d0d"
-    readonly property color cBase: config.base || "#000000"
-    readonly property string fontFamily: config.font || "Roboto"
-
+    Loader { id: gen; source: "file:///var/lib/sddm-theme/Colors.qml" }
+    readonly property var g: gen.item
+    readonly property color cText:      g ? g.text      : (config.text      || "#e0e0e0")
+    readonly property color cTextDim:   g ? g.textDim   : (config.textDim   || "#b3b3b3")
+    readonly property color cMuted:     g ? g.muted     : (config.muted     || "#808080")
+    readonly property color cRaised:    g ? g.raised    : (config.raised    || "#4d4d4d")
+    readonly property color cSurface:   g ? g.surface   : (config.surface   || "#333333")
+    readonly property color cContainer: g ? g.container : (config.container || "#1a1a1a")
+    readonly property color cCard:      g ? g.card      : (config.card      || "#0d0d0d")
+    readonly property color cBase:      g ? g.base      : (config.base      || "#000000")
     // ---- Shape tokens ----
     readonly property int radiusMd: 14
     readonly property int chipHeight: 52
@@ -82,12 +81,18 @@ Rectangle {
 
     // ---- Blurred background ----
     Image {
-        id: bg
-        anchors.fill: parent
-        source: config.background
-        fillMode: Image.PreserveAspectCrop
-        visible: false
+    id: bg
+    anchors.fill: parent
+    source: "file:///var/lib/sddm-theme/wallpaper"
+    fillMode: Image.PreserveAspectCrop
+    visible: false
+    property bool triedFallback: false
+    onStatusChanged: if (status === Image.Error && !triedFallback) {
+        triedFallback = true
+        source = config.background
+      }
     }
+
     MultiEffect {
         anchors.fill: parent
         source: bg

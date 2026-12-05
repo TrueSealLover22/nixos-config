@@ -59,6 +59,7 @@
     ./hardware-configuration.nix
     ./neovim.nix
     ./hyprland.nix
+    ./sddm-theme-sync.nix
   ];
 
   #enable Nix Flakes and the new nix CLI
@@ -279,6 +280,7 @@
     mpvpaper
     ryzenadj
     qt6.qtdeclarative
+    brightnessctl
   ];
 
   # add gnome-keyring
