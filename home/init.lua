@@ -35,6 +35,18 @@ opt.smartindent = true
 ------------------------------------------------------------
 -- Plugin setup (safe: a missing plugin won't break startup)
 ------------------------------------------------------------
+
+local function apply()
+	package.loaded["matugen-colors"] = nil
+	local ok, colors = pcall(require, "matugen-colors")
+	if ok then
+		require("base16-colorscheme").setup(colors)
+	end
+end
+
+apply()
+vim.api.nvim_create_autocmd("Signal", { pattern = "SIGUSR1", callback = apply })
+
 local function setup(name, opts)
 	local ok, mod = pcall(require, name)
 	if ok then
@@ -42,11 +54,8 @@ local function setup(name, opts)
 	end
 end
 
-pcall(vim.cmd.colorscheme, "zenbones")
-
 setup("nvim-tree")
 setup("gitsigns")
-setup("lualine", { options = { theme = "zenbones" } })
 setup("nvim-autopairs")
 setup("Comment")
 setup("nvim-surround")

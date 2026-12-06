@@ -32,22 +32,6 @@
   #  "nvidia.NVreg_TemporaryFilePath=/var/tmp"
   #];
 
-  hardware.cpu.amd.ryzen-smu.enable = true;
-
-  systemd.services.ryzenadj-tune = {
-    description = "Apply Ryzen CPU power limits";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "systemd-modules-load.service" ];
-
-    serviceConfig.Type = "oneshot";
-    script = ''
-      ${pkgs.ryzenadj}/bin/ryzenadj \
-        --stapm-limit=45000 \
-        --fast-limit=60000 \
-        --slow-limit=45000
-    '';
-  };
-
   # steam
   programs.steam = {
     enable = true;
@@ -57,7 +41,6 @@
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
-    ./neovim.nix
     ./hyprland.nix
     ./sddm-theme-sync.nix
   ];
@@ -76,22 +59,13 @@
   };
 
   # Use the systemd-boot EFI boot loader.
-
   boot = {
-    plymouth = {
-      enable = true;
-      theme = "rings";
-      themePackages = with pkgs; [
-        (adi1090x-plymouth-themes.override { selected_themes = [ "rings" ]; })
-      ];
-    };
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = true;
     kernelPackages = pkgs.linuxPackages_zen;
     consoleLogLevel = 3;
     kernelParams = [
       "quiet"
-      "splash"
       "udev.log_priority=3"
     ];
     loader.timeout = 0; # hides the boot menu; hold a key at boot to show it
@@ -151,11 +125,11 @@
       pkgs.kdePackages.qt5compat
     ];
   };
-
-  # programs.qylock = {
-  #   enable = true;
-  #   theme = "material-you-dark"; # any directory name under the repo's themes/
-  # };
+  # Enable hyprland
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true; # if you use it
+  };
 
   # Enable CUPS to print documents.
   services.printing.enable = true;
@@ -197,14 +171,6 @@
       ll = "ls -lah";
       rebuild = "sudo nixos-rebuild switch";
     };
-    ohMyZsh = {
-      enable = true;
-      theme = "robbyrussell";
-      plugins = [
-        "git"
-        "sudo"
-      ];
-    };
   };
 
   programs.starship.enable = true;
@@ -231,7 +197,6 @@
     bat
     zoxide
     fzf
-    fastfetch
     jq
     tldr
     lazygit
@@ -240,7 +205,7 @@
     zsh
     kitty
     starship
-    nvtopPackages.nvidia
+    nvtop
     pciutils
     wl-clipboard
     tesseract
@@ -257,6 +222,13 @@
     libreoffice-qt6
     hunspell
     hunspellDicts.id_ID
+    # Wayland Compositor package
+    wofi
+    mako
+    hyprpaper
+    hyprlock
+    hypridle
+    hyprlauncher
     # gaming
     mangohud
     lutris
@@ -270,6 +242,7 @@
     vesktop
     spotify
     zoom-us
+    copyq
     qdirstat
     grim
     slurp
@@ -277,8 +250,6 @@
     serpantinum.packages.${pkgs.stdenv.hostPlatform.system}.ski
     nvidia-vaapi-driver
     matugen
-    mpvpaper
-    ryzenadj
     qt6.qtdeclarative
     brightnessctl
   ];
@@ -297,11 +268,6 @@
   programs.localsend.enable = true;
 
   programs.direnv.enable = true;
-  #programs.nh = {
-  #  enable = true;
-  #  clean.enable = true;
-  #  flake = "/etc/nixos/nixos-config"; # adjust to your config path
-  #};
 
   # flatpak
   services.flatpak.enable = true;
@@ -309,12 +275,6 @@
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-  };
-
-  qt = {
-    enable = true;
-    platformTheme = "gnome";
-    style = "adwaita-dark";
   };
 
   environment.sessionVariables = {
@@ -328,12 +288,19 @@
   services.displayManager.defaultSession = "hyprland";
 
   # Laptop
-  services.fwupd.enable = true;
-  services.power-profiles-daemon.enable = true;
-  services.thermald.enable = false;
+  services = {
+    fwupd.enable = true;
+    power-profiles-daemon.enable = true;
+    thermald.enable = false;
+    fstrim.enable = true;
+  };
+
   hardware.bluetooth.enable = true;
-  services.fstrim.enable = true;
-  zramSwap.enable = true;
+
+  zramSwap = {
+    enable = true;
+    memoryPercent = 50;
+  };
 
   # Housekeeping
   nix.gc = {
