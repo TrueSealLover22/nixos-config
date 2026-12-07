@@ -17,7 +17,6 @@
 
   programs.git = {
     enable = true;
-    config.safe.directory = "/etc/nixos/nixos-config";
     settings = {
       user.name = "dimorgan";
       user.email = "andiahmadfahryza@gmail.com";
@@ -54,7 +53,7 @@
 
   qt = {
     enable = true;
-    platformTheme.name = "adwaita";
+    platformTheme.name = "gtk3";
     style.name = "adwaita-dark";
   };
 

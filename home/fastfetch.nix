@@ -5,8 +5,8 @@
     enable = true;
     settings = {
       logo = {
-        type = "file"; # see the table below for other terminals
-        source = ./ascii-art.txt;
+        # type = "file"; # see the table below for other terminals
+        source = "nixos2";
         width = 40; # size in terminal columns
         height = 26; # size in terminal rows
         padding = {

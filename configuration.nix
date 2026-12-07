@@ -173,7 +173,19 @@
     };
   };
 
+  programs.zoxide = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
   programs.starship.enable = true;
+
+  programs.git = {
+    enable = true;
+    config = {
+      safe.directory = "/etc/nixos/nixos-config";
+    };
+  };
 
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
@@ -252,6 +264,9 @@
     matugen
     qt6.qtdeclarative
     brightnessctl
+    nwg-displays
+    qbittorrent
+    mediawriter
   ];
 
   # add gnome-keyring
