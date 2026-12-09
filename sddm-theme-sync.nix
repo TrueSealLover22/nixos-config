@@ -32,7 +32,7 @@ let
     output_path = "/var/lib/sddm-theme/Colors.qml"
   '';
 
-  wall = "/home/dimorgan/.cache/serpantinum/wallpaper/current_wallpaper.png";
+  wall = "/home/limerence/.cache/serpantinum/wallpaper/current_wallpaper.png";
 
   sync = pkgs.writeShellScript "sddm-theme-sync" ''
     set -e

@@ -38,7 +38,7 @@
             home-manager.useUserPackages = true;
             home-manager.extraSpecialArgs = { inherit inputs; };
             home-manager.backupFileExtension = "backup";
-            home-manager.users.dimorgan = import ./home/home.nix;
+            home-manager.users.limerence = import ./home/home.nix;
           }
         ];
       };

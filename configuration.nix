@@ -150,28 +150,17 @@
   # services.libinput.enable = true;
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
-  users.users."dimorgan" = {
+  users.users."limerence" = {
     isNormalUser = true;
-    description = "DiMorgan";
-    shell = pkgs.zsh;
+    description = "limerence";
+    shell = pkgs.fish;
     extraGroups = [
       "networkmanager"
       "wheel"
     ];
   };
 
-  # enable zsh
-  programs.zsh = {
-    enable = true;
-    enableCompletion = true;
-    autosuggestions.enable = true;
-    syntaxHighlighting.enable = true;
-    histSize = 10000;
-    shellAliases = {
-      ll = "ls -lah";
-      rebuild = "sudo nixos-rebuild switch";
-    };
-  };
+  programs.fish.enable = true;
 
   programs.zoxide = {
     enable = true;

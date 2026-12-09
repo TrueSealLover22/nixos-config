@@ -1,0 +1,13 @@
+[config]
+
+[templates.kitty]
+input_path  = "~/.config/matugen/templates/kitty.conf"
+output_path = "~/.config/kitty/matugen.conf"
+post_hook = "pkill -USR1 -x '\\.kitty-wrapped|kitty' || true"
+
+[templates.hyprland]
+input_path  = "~/.config/matugen/templates/hyprland-colors.lua"
+output_path = "~/.config/hypr/matugen-colors.lua"
+post_hook   = "hyprctl reload"
+
+

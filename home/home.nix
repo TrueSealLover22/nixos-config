@@ -9,7 +9,7 @@
   home.stateVersion = "26.05"; # use the same value as system.stateVersion; don't change it later
 
   imports = [
-    ./neovim.nix
+    ./nvim/neovim.nix
     ./hyprland.nix
     ./fastfetch.nix
     ./kitty.nix
@@ -18,7 +18,7 @@
   programs.git = {
     enable = true;
     settings = {
-      user.name = "dimorgan";
+      user.name = "limerence";
       user.email = "andiahmadfahryza@gmail.com";
     };
   };
@@ -82,6 +82,8 @@
     };
     Install.WantedBy = [ "graphical-session.target" ];
   };
+
+  xdg.configFile."matugen".source = ./matugen;
 
   programs.bash.enable = true;
 }
