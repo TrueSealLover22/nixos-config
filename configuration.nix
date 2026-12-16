@@ -1,18 +1,45 @@
-# Edit this configuration file to define what should be installed on
-# your system. Help is available in the configuration.nix(5) man page, on
-# https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
-
 {
   config,
   pkgs,
   inputs,
-  serpantinum,
   ...
 }:
 
 {
+  imports = [ ./hardware-configuration.nix ];
 
-  # nvidia
+  # ───────────── Nix ─────────────
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+  nix.optimise.automatic = true;
+  nixpkgs.config.allowUnfree = true;
+
+  # ───────────── Boot ─────────────
+  boot = {
+    loader = {
+      systemd-boot = {
+        enable = true;
+        configurationLimit = 10;
+      };
+      efi.canTouchEfiVariables = true;
+      timeout = 0; # hides the boot menu; hold a key at boot to show it
+    };
+    kernelPackages = pkgs.linuxPackages_zen;
+    consoleLogLevel = 3;
+    kernelParams = [
+      "quiet"
+      "udev.log_priority=3"
+    ];
+  };
+
+  # ───────────── NVIDIA ─────────────
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.graphics = {
     enable = true;
@@ -25,116 +52,61 @@
     powerManagement.enable = true;
     package = config.boot.kernelPackages.nvidiaPackages.latest;
   };
-
   hardware.nvidia-container-toolkit.enable = true;
-  # boot.kernelParams = [
-  #  "nvidia.NVreg_PreserveVideoMemoryAllocations=1"
-  #  "nvidia.NVreg_TemporaryFilePath=/var/tmp"
-  #];
 
-  # steam
-  programs.steam = {
+  # ───────────── Networking / locale ─────────────
+  networking.hostName = "LOQ15Nix";
+  networking.networkmanager = {
     enable = true;
-  };
-  programs.gamemode.enable = true;
-
-  imports = [
-    # Include the results of the hardware scan.
-    ./hardware-configuration.nix
-    ./hyprland.nix
-    ./sddm-theme-sync.nix
-  ];
-
-  #enable Nix Flakes and the new nix CLI
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
-
-  systemd.targets = {
-    sleep.enable = false;
-    suspend.enable = false;
-    hibernate.enable = false;
-    hybrid-sleep.enable = false;
-  };
-
-  # Use the systemd-boot EFI boot loader.
-  boot = {
-    loader.systemd-boot.enable = true;
-    loader.efi.canTouchEfiVariables = true;
-    kernelPackages = pkgs.linuxPackages_zen;
-    consoleLogLevel = 3;
-    kernelParams = [
-      "quiet"
-      "udev.log_priority=3"
+    insertNameservers = [
+      "1.1.1.1"
+      "9.9.9.9"
     ];
-    loader.timeout = 0; # hides the boot menu; hold a key at boot to show it
   };
-
-  # Use upstream latest kernel
-  # boot.kernelPackages = pkgs.linuxPackages_latest;
-
-  networking.hostName = "LOQ15Nix"; # Define your hostname.
-  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
-
-  # activate dns
-  networking.networkmanager.insertNameservers = [
-    "1.1.1.1"
-    "9.9.9.9"
-  ];
-
-  services.upower.enable = true;
-
-  # Configure network proxy if necessary
-  # networking.proxy.default = "http://user:password@proxy:port/";
-  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
-
-  # Enable networking
-  networking.networkmanager.enable = true;
-
-  # Set your time zone.
   time.timeZone = "Asia/Jakarta";
-
-  # Select internationalisation properties.
   i18n.defaultLocale = "en_US.UTF-8";
 
-  # Enable the X11 windowing system.
-  # You can disable this if you're only using the Wayland session.
-  services.xserver.enable = true;
+  # ───────────── Session: greetd + tuigreet -> niri ─────────────
+  programs.niri.enable = true;
 
-  # Configure keymap in X11
-  services.xserver.xkb = {
-    layout = "us";
-    variant = "";
-  };
-
-  # Display manager
-  services.displayManager.sddm = {
+  services.greetd = {
     enable = true;
-    theme = "serpentarium";
-    wayland.enable = true; # Optional: for Wayland sessions
-
-    # Crucial for Qt6: Use the KDE/Qt6 build of SDDM to fix missing
-    # cursors and module errors.
-    package = pkgs.kdePackages.sddm;
-
-    # Required dependencies for Qt6 themes
-    extraPackages = [
-      pkgs.kdePackages.qtsvg
-      pkgs.kdePackages.qtdeclarative
-      pkgs.kdePackages.qt5compat
-    ];
+    settings.default_session = {
+      command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --remember-session --cmd niri-session";
+      user = "greeter";
+    };
   };
-  # Enable hyprland
-  programs.hyprland = {
+  # keep greetd's output off the login screen
+  systemd.services.greetd.serviceConfig = {
+    Type = "idle";
+    StandardInput = "tty";
+    StandardOutput = "tty";
+    StandardError = "journal";
+    TTYReset = true;
+    TTYVHangup = true;
+    TTYVTDisallocate = true;
+  };
+  # tuigreet --remember needs a writable cache dir
+  systemd.tmpfiles.rules = [ "d /var/cache/tuigreet 0755 greeter greeter - -" ];
+
+  security.polkit.enable = true;
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
+
+  xdg.portal = {
     enable = true;
-    withUWSM = true; # if you use it
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   };
 
-  # Enable CUPS to print documents.
-  services.printing.enable = true;
+  environment.sessionVariables = {
+    NIXOS_OZONE_WL = "1"; # Electron/Chromium use native Wayland
+    LIBVA_DRIVER_NAME = "nvidia"; # VA-API via nvidia-vaapi-driver
+    __GLX_VENDOR_LIBRARY_NAME = "nvidia";
+    NVD_BACKEND = "direct";
+    _JAVA_AWT_WM_NONREPARENTING = "1";
+  };
 
-  # Enable sound with pipewire.
+  # ───────────── Audio / printing / misc services ─────────────
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
   services.pipewire = {
@@ -142,38 +114,63 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    # If you want to use JACK applications, uncomment this
-    # jack.enable = true;
+  };
+  services.printing.enable = true;
+  services.flatpak.enable = true;
+  systemd.services.flatpak-repo = {
+    wantedBy = [ "multi-user.target" ];
+    path = [ pkgs.flatpak ];
+    script = ''
+      flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    '';
+  };
+  hardware.bluetooth.enable = true;
+
+  # ───────────── Laptop ─────────────
+  services = {
+    upower.enable = true;
+    fwupd.enable = true;
+    power-profiles-daemon.enable = true;
+    thermald.enable = false;
+    fstrim.enable = true;
+  };
+  zramSwap = {
+    enable = true;
+    memoryPercent = 50;
+  };
+  # suspend hangs on wake on this machine
+  systemd.targets = {
+    sleep.enable = false;
+    suspend.enable = false;
+    hibernate.enable = false;
+    hybrid-sleep.enable = false;
   };
 
-  # Enable touchpad support (enabled default in most desktopManager).
-  # services.libinput.enable = true;
-
-  # Define a user account. Don't forget to set a password with ‘passwd’.
-  users.users."limerence" = {
+  # ───────────── User / shell ─────────────
+  users.users.limerence = {
     isNormalUser = true;
     description = "limerence";
-    shell = pkgs.fish;
+    shell = pkgs.zsh;
     extraGroups = [
       "networkmanager"
       "wheel"
+      "video"
     ];
   };
 
-  programs.fish.enable = true;
-
-  programs.zoxide = {
-    enable = true;
-    enableZshIntegration = true;
-  };
-
-  programs.starship.enable = true;
-
-  programs.git = {
-    enable = true;
-    config = {
-      safe.directory = "/etc/nixos/nixos-config";
+  programs = {
+    dconf.enable = true; # needed by home-manager dconf.settings without a DE
+    zsh.enable = true;
+    zoxide.enable = true;
+    starship.enable = true;
+    direnv.enable = true;
+    localsend.enable = true;
+    git = {
+      enable = true;
+      config.safe.directory = "/etc/nixos/nixos-config";
     };
+    steam.enable = true;
+    gamemode.enable = true;
   };
 
   fonts.packages = with pkgs; [
@@ -183,6 +180,7 @@
     noto-fonts-color-emoji
   ];
 
+  # ───────────── Packages ─────────────
   environment.systemPackages = with pkgs; [
     # terminal tools
     vim
@@ -196,20 +194,16 @@
     fd
     eza
     bat
-    zoxide
     fzf
     jq
     tldr
     lazygit
     zip
     unzip
-    zsh
-    kitty
-    starship
     nvtop
     pciutils
-    wl-clipboard
     tesseract
+
     # development
     python3
     uv
@@ -218,154 +212,36 @@
     gnumake
     netbeans
     jdk25
-    # office
-    onlyoffice-desktopeditors
-    libreoffice-qt6
-    hunspell
-    hunspellDicts.id_ID
-    # Wayland Compositor package
-    wofi
-    mako
-    hyprpaper
-    hyprlock
-    hypridle
-    hyprlauncher
+    qt6.qtdeclarative
+
+    # desktop (niri session)
+    foot
+    rofi
+    swaybg
+    wl-clipboard
+    xwayland-satellite # X11 apps (Steam, etc.) under niri
+    wlr-randr
+    brightnessctl
+    matugen
+    copyq
+
     # gaming
     mangohud
     lutris
     heroic
-    # login theme
-    (callPackage ./serpentarium.nix { })
-    # other
-    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+
+    # apps
+    firefox
     bitwarden-desktop
     qalculate-qt
     vesktop
     spotify
     zoom-us
-    copyq
     qdirstat
-    grim
-    slurp
-    serpantinum.packages.${pkgs.stdenv.hostPlatform.system}.default
-    serpantinum.packages.${pkgs.stdenv.hostPlatform.system}.ski
-    nvidia-vaapi-driver
-    matugen
-    qt6.qtdeclarative
-    brightnessctl
-    nwg-displays
     qbittorrent
-    mediawriter
+    nvidia-vaapi-driver
   ];
 
-  # add gnome-keyring
-  services.gnome.gnome-keyring.enable = true;
-  security.pam.services.greetd.enableGnomeKeyring = true;
-
-  security.polkit.enable = true;
-
-  # disable xterm
-  services.xserver.excludePackages = [ pkgs.xterm ];
-  services.xserver.desktopManager.xterm.enable = false;
-
-  # enable localsend
-  programs.localsend.enable = true;
-
-  programs.direnv.enable = true;
-
-  # flatpak
-  services.flatpak.enable = true;
-
-  xdg.portal = {
-    enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-  };
-
-  environment.sessionVariables = {
-    NIXOS_OZONE_WL = "1"; # Electron/Chromium apps use native Wayland
-    LIBVA_DRIVER_NAME = "nvidia"; # VA-API via nvidia-vaapi-driver
-    __GLX_VENDOR_LIBRARY_NAME = "nvidia";
-    NVD_BACKEND = "direct";
-    _JAVA_AWT_WM_NONREPARENTING = "1";
-  };
-
-  services.displayManager.defaultSession = "hyprland";
-
-  # Laptop
-  services = {
-    fwupd.enable = true;
-    power-profiles-daemon.enable = true;
-    thermald.enable = false;
-    fstrim.enable = true;
-  };
-
-  hardware.bluetooth.enable = true;
-
-  zramSwap = {
-    enable = true;
-    memoryPercent = 50;
-  };
-
-  # Housekeeping
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 14d";
-  };
-  nix.optimise.automatic = true;
-  boot.loader.systemd-boot.configurationLimit = 10;
-
-  # Allow unfree packages
-  nixpkgs.config.allowUnfree = true;
-
-  # List packages installed in system profile.
-  # You can use https://search.nixos.org/ to find more packages (and options).
-  # environment.systemPackages = with pkgs; [
-  #   vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-  #   wget
-  # ];
-
-  # Some programs need SUID wrappers, can be configured further or are
-  # started in user sessions.
-  # programs.mtr.enable = true;
-  # programs.gnupg.agent = {
-  #   enable = true;
-  #   enableSSHSupport = true;
-  # };
-
-  # List services that you want to enable:
-
-  # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
-
-  # Open ports in the firewall.
-  # networking.firewall.allowedTCPPorts = [ ... ];
-  # networking.firewall.allowedUDPPorts = [ ... ];
-  # Or disable the firewall altogether.
-  # networking.firewall.enable = false;
-
-  # Copy the NixOS configuration file and link it from the resulting system
-  # (/run/current-system/configuration.nix). This is useful in case you
-  # accidentally delete configuration.nix.
-  # system.copySystemConfiguration = true;
-
-  # This option defines the first version of NixOS you have installed on this particular machine,
-  # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
-  #
-  # Most users should NEVER change this value after the initial install, for any reason,
-  # even if you've upgraded your system to a new NixOS release.
-  #
-  # This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
-  # so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
-  # to actually do that.
-  #
-  # This value being lower than the current NixOS release does NOT mean your system is
-  # out of date, out of support, or vulnerable.
-  #
-  # Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
-  # and migrated your data accordingly.
-  #
-  # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
-  system.stateVersion = "26.05"; # Did you read the comment?
-
+  # Do NOT change after the initial install.
+  system.stateVersion = "26.05";
 }
