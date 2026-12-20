@@ -1,0 +1,70 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 28,
+    "width": 1400,
+    "margin-top": 8,
+    "spacing": 8,
+    "modules-left": [
+        "niri/workspaces",
+        "niri/window"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "pulseaudio",
+        "network",
+        "cpu",
+        "memory",
+        "battery",
+        "tray"
+    ],
+    "niri/workspaces": {
+        "format": "{index}"
+    },
+    "niri/window": {
+        "format": "{title}",
+        "max-length": 45
+    },
+    "clock": {
+        "format": "{:%H:%M · %a %d %b}",
+        "tooltip-format": "<tt>{calendar}</tt>"
+    },
+    "pulseaudio": {
+        "format": "VOL {volume}%",
+        "format-muted": "VOL MUTE",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "scroll-step": 5
+    },
+    "network": {
+        "format-wifi": "NET {essid}",
+        "format-ethernet": "NET ETH",
+        "format-disconnected": "NET OFF",
+        "tooltip-format": "{ifname}: {ipaddr} ({signalStrength}%)",
+        "on-click": "foot --app-id=floating_wifi nmtui"
+    },
+    "cpu": {
+        "interval": 3,
+        "format": "CPU {usage}%"
+    },
+    "memory": {
+        "interval": 5,
+        "format": "RAM {used:0.1f}G"
+    },
+    "battery": {
+        "interval": 10,
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "BAT {capacity}%",
+        "format-charging": "BAT {capacity}% +",
+        "format-plugged": "BAT {capacity}% =",
+        "tooltip-format": "{timeTo}\n{power}W"
+    },
+    "tray": {
+        "icon-size": 14,
+        "spacing": 6
+    }
+}

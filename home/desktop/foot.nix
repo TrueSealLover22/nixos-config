@@ -5,12 +5,13 @@
     enable = true;
     settings = {
       main = {
-        font = "JetBrainsMono Nerd Font:size=11";
-        pad = "6x6";
+        include = "~/.config/foot/colors.ini";
+        font = "GohuFont 14 Nerd Font:pixelsize=14";
+        pad = "8x8";
       };
       # on an older foot, rename this section to "colors"
       colors-dark.background = "000000";
-      colors-dark.alpha = 0.85;
+      colors-dark.alpha = 1;
     };
   };
 }

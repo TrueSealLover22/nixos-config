@@ -2,15 +2,16 @@
 
 {
   imports = [
-    ./niri.nix
-    ./waybar.nix
-    ./rofi.nix
+    ./niri/niri.nix
+    ./waybar/default.nix
+    ./rofi/default.nix
     ./mako.nix
     ./screenshot.nix
-    ./media.nix
     ./foot.nix
     ./zsh.nix
     ./wallpaper.nix
+    ./matugen/default.nix
+    ./gtk-qt.nix
   ];
 
   # Shared by Waybar, Rofi and Mako

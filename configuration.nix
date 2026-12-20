@@ -2,6 +2,7 @@
   config,
   pkgs,
   inputs,
+  freesmlauncher,
   ...
 }:
 
@@ -126,6 +127,23 @@
   };
   hardware.bluetooth.enable = true;
 
+  services.udev.packages = [ pkgs.swayosd ];
+  services.dbus.packages = [ pkgs.swayosd ];
+
+  systemd.services.swayosd-libinput-backend = {
+    description = "SwayOSD LibInput backend for CAPSLOCK, NUMLOCK, SCROLLLOCK";
+    documentation = [ "https://github.com/ErikReider/SwayOSD" ];
+    wantedBy = [ "graphical.target" ];
+    partOf = [ "graphical.target" ];
+    after = [ "graphical.target" ];
+    serviceConfig = {
+      Type = "dbus";
+      BusName = "org.erikreider.swayosd";
+      ExecStart = "${pkgs.swayosd}/bin/swayosd-libinput-backend";
+      Restart = "on-failure";
+    };
+  };
+
   # ───────────── Laptop ─────────────
   services = {
     upower.enable = true;
@@ -158,6 +176,11 @@
     ];
   };
 
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
+
   programs = {
     dconf.enable = true; # needed by home-manager dconf.settings without a DE
     zsh.enable = true;
@@ -178,7 +201,17 @@
     inter
     noto-fonts
     noto-fonts-color-emoji
+    gohufont
   ];
+
+  fonts.fontconfig = {
+    allowBitmaps = true; # default, but gohufont is a bitmap font
+    defaultFonts = {
+      monospace = [ "GohuFont" ];
+      sansSerif = [ "GohuFont" ];
+      serif = [ "GohuFont" ];
+    };
+  };
 
   # ───────────── Packages ─────────────
   environment.systemPackages = with pkgs; [
@@ -212,18 +245,25 @@
     gnumake
     netbeans
     jdk25
+    opencode
     qt6.qtdeclarative
 
     # desktop (niri session)
     foot
     rofi
-    swaybg
+    inputs.awww.packages.${pkgs.stdenv.hostPlatform.system}.awww
     wl-clipboard
     xwayland-satellite # X11 apps (Steam, etc.) under niri
     wlr-randr
     brightnessctl
     matugen
     copyq
+    pavucontrol
+    playerctl
+    wireplumber
+
+    # Icon
+    papirus-icon-theme
 
     # gaming
     mangohud
@@ -240,6 +280,9 @@
     qdirstat
     qbittorrent
     nvidia-vaapi-driver
+    obs-studio
+    gimp
+    freesmlauncher.packages.${pkgs.system}.freesmlauncher
   ];
 
   # Do NOT change after the initial install.

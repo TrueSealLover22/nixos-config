@@ -4,6 +4,10 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    awww.url = "git+https://codeberg.org/LGFae/awww";
+
+    freesmlauncher.url = "github:FreesmTeam/FreesmLauncher";
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -15,12 +19,14 @@
     {
       nixpkgs,
       home-manager,
+      awww,
+      freesmlauncher,
       ...
     }@inputs:
     {
       nixosConfigurations.LOQ15Nix = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
-        specialArgs = { inherit inputs; };
+        specialArgs = { inherit inputs freesmlauncher; };
         modules = [
           ./configuration.nix
           home-manager.nixosModules.home-manager

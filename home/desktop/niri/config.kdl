@@ -11,6 +11,11 @@ input {
     focus-follows-mouse max-scroll-amount="0%"
 }
 
+hotkey-overlay {
+    skip-at-startup
+}
+
+
 // Check the exact name and refresh rate with: niri msg outputs
 output "eDP-1" {
     mode "1920x1080@144.002"
@@ -22,22 +27,40 @@ layout {
 
     focus-ring {
         off
+        // width 4
+        // active-color "#000000"
+        // inactive-color "#000000"
     }
 
     border {
-        width 1
+        on
+        width 3
         active-color "#ffffff"
         inactive-color "#333333"
     }
-
-    default-column-width { proportion 0.5; }
+   
 }
 
-// Sharp corners
 window-rule {
-    open-maximized true
     geometry-corner-radius 0
     clip-to-geometry true
+    draw-border-with-background false
+}
+
+window-rule {
+    match app-id="^floating_wifi$"
+    open-floating true
+}
+
+window-rule {
+    open-maximized false
+}
+
+overview { backdrop-color "transparent"; }
+
+layer-rule {
+    match namespace="^awww-daemonoverview$"
+    place-within-backdrop true
 }
 
 prefer-no-csd
@@ -70,6 +93,8 @@ binds {
     Mod+Shift+L { move-column-right; }
     Mod+Shift+J { move-window-down-or-to-workspace-down; }
     Mod+Shift+K { move-window-up-or-to-workspace-up; }
+    Super+WheelScrollDown cooldown-ms=150 { focus-column-right; }
+    Super+WheelScrollUp   cooldown-ms=150 { focus-column-left; }
 
     // Workspaces
     Mod+1 { focus-workspace 1; }
@@ -90,17 +115,18 @@ binds {
     Mod+Shift+S { spawn "screenshot" "area"; }
 
     // Audio
-    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
-    XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
-    XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "raise"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "lower"; }
+    XF86AudioMute        allow-when-locked=true { spawn "swayosd-client" "--output-volume" "mute-toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "swayosd-client" "--input-volume" "mute-toggle"; }
     XF86AudioPlay { spawn "playerctl" "play-pause"; }
     XF86AudioNext { spawn "playerctl" "next"; }
     XF86AudioPrev { spawn "playerctl" "previous"; }
 
     // Brightness
-    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "5%+"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "5%-"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "swayosd-client" "--brightness" "raise"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "swayosd-client" "--brightness" "lower"; }
 
     Mod+Shift+E { quit; }
 }
+include optional=true "/home/limerence/.config/niri/colors.kdl"

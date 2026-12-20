@@ -1,6 +1,5 @@
 {
   pkgs,
-  inputs,
   ...
 }:
 
@@ -20,6 +19,8 @@
       user.email = "andiahmadfahryza@gmail.com";
     };
   };
+
+  services.swayosd.enable = true;
 
   # ───────────── Window manager ─────────────
   # Edit home/niri/config.kdl in the repo; niri live-reloads it after a rebuild.
@@ -50,31 +51,4 @@
     gtk.enable = true;
     x11.enable = true;
   };
-
-  gtk = {
-    enable = true;
-    font = {
-      name = "Inter";
-      size = 11;
-      package = pkgs.inter;
-    };
-    iconTheme = {
-      name = "Tela";
-      package = pkgs.tela-icon-theme;
-    };
-  };
-
-  dconf.settings."org/gnome/desktop/interface" = {
-    font-name = "Inter 11";
-    icon-theme = "Tela";
-  };
-
-  qt = {
-    enable = true;
-    platformTheme.name = "gtk3";
-    style.name = "adwaita-dark";
-  };
-
-  # matugen config kept for later; update its templates for niri/foot when needed
-  # xdg.configFile."matugen".source = ./matugen;
 }

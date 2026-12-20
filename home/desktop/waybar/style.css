@@ -1,0 +1,88 @@
+@import "/home/limerence/.config/waybar/colors.css";
+
+* {
+    border: none;
+    border-radius: 0;
+    font-family: monospace;
+    font-size: 12px;
+    min-height: 0;
+}
+
+window#waybar {
+    background-color: @bg;
+    color: @fg;
+    border: 1px solid @bg_alt;
+    border-radius: 0;
+}
+
+/* --- Workspace niri --- */
+#workspaces button {
+    padding: 0 7px;
+    margin: 0;
+    border-radius: 0;
+    color: @muted;
+    background: transparent;
+}
+
+/* Workspace yang berisi jendela */
+#workspaces button {
+    color: @fg_dim;
+}
+
+/* Workspace kosong */
+#workspaces button.empty {
+    color: @muted;
+}
+
+/* Workspace yang sedang aktif / fokus */
+#workspaces button.focused {
+    color: @bg;
+    background: @accent;
+}
+
+/* Workspace urgent */
+#workspaces button.urgent {
+    color: @bg;
+    background: @urgent;
+}
+
+#workspaces button:hover {
+    background: @bg_alt;
+    color: @fg;
+}
+
+/* --- Judul Window & Layout --- */
+#window {
+    color: @fg_dim;
+    padding-left: 6px;
+}
+
+/* --- Modul Tengah & Kanan --- */
+#clock {
+    padding: 0 16px;
+    color: @fg;
+    font-weight: bold;
+}
+
+#pulseaudio,
+#network,
+#cpu,
+#memory,
+#battery,
+#tray {
+    padding: 0 6px;
+    color: @fg_dim;
+}
+
+#battery.warning {
+    color: @accent;
+}
+
+#battery.critical {
+    color: @urgent;
+}
+
+#pulseaudio.muted,
+#network.disconnected {
+    color: @muted;
+}

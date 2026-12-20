@@ -1,0 +1,13 @@
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    display-drun: "app";
+    display-run: "cmd";
+    display-window: "win";
+    drun-display-format: "{name}";
+    font: "monospace 11";
+    terminal: "foot";
+}
+
+@theme "~/.config/rofi/minimal.rasi"
