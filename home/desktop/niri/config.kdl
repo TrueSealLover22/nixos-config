@@ -23,22 +23,17 @@ output "eDP-1" {
 }
 
 layout {
-    gaps 6
+    gaps 8
 
     focus-ring {
-        off
-        // width 4
-        // active-color "#000000"
-        // inactive-color "#000000"
+        on
+        width 4
     }
 
     border {
         on
         width 3
-        active-color "#ffffff"
-        inactive-color "#333333"
     }
-   
 }
 
 window-rule {

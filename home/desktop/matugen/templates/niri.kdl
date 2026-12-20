@@ -1,7 +1,8 @@
 layout {
     focus-ring {
-        active-color "#000000"
-        inactive-color "#000000"
+        active-color "{{colors.surface.default.hex}}"
+        inactive-color "{{colors.surface.default.hex}}"
+        urgent-color "{{colors.surface.default.hex}}"
     }
     border {
         active-color "{{colors.primary.default.hex}}"
