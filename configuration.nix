@@ -149,6 +149,7 @@
     upower.enable = true;
     fwupd.enable = true;
     power-profiles-daemon.enable = true;
+    blueman.enable = true;
     thermald.enable = false;
     fstrim.enable = true;
   };
@@ -175,6 +176,8 @@
       "video"
     ];
   };
+
+  security.pam.services.hyprlock = { };
 
   programs.appimage = {
     enable = true;

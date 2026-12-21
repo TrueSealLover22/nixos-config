@@ -28,7 +28,6 @@
   # xdg.configFile."niri/config.kdl".source = ./niri/config.kdl;
 
   # niri has no built-in notifications or polkit agent
-  services.mako.enable = true;
   systemd.user.services.polkit-gnome-agent = {
     Unit = {
       Description = "polkit-gnome authentication agent";

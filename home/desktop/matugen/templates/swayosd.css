@@ -6,12 +6,11 @@
 @define-color warn    {{colors.error.default.hex}};
 
 * {
-  font = "GohuFont 14 Nerd Font:pixelsize=14";
+  font-family: "GohuFont 14 Nerd Font";
   font-size: 13px;
   font-weight: 500;
 }
 
-/* the actual outer box: this is where the pill came from */
 window#osd {
   padding: 0;
   margin: 0;
@@ -30,18 +29,18 @@ window#osd #container {
   border-radius: 0;
 }
 
-window#osd image#icon {
+window#osd image {
   color: @accent;
   -gtk-icon-style: symbolic;
   margin-right: 10px;
 }
 
-window#osd progressbar#progress {
+window#osd progressbar {
   min-height: 12px;
   background: transparent;
 }
 
-window#osd progressbar#progress trough {
+window#osd trough {
   min-height: 12px;
   background-color: transparent;
   background-image: repeating-linear-gradient(
@@ -53,7 +52,7 @@ window#osd progressbar#progress trough {
   border-radius: 0;
 }
 
-window#osd progressbar#progress trough progress {
+window#osd progress {
   min-height: 12px;
   background-color: transparent;
   background-image: repeating-linear-gradient(
@@ -65,15 +64,21 @@ window#osd progressbar#progress trough progress {
   border-radius: 0;
 }
 
-window#osd label#label {
+window#osd label {
   color: @fg;
   margin-left: 10px;
   min-width: 3ch;
 }
 
-window#osd progressbar:disabled trough progress {
-  background: @warn;
+window#osd progressbar:disabled progress {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to right,
+    @warn 0px, @warn 6px,
+    transparent 6px, transparent 8px
+  );
 }
+
 window#osd progressbar:disabled trough {
   border-color: @warn;
 }

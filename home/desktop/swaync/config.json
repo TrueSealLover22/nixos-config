@@ -1,0 +1,91 @@
+{
+    "ignore-gtk-theme": true,
+    "positionX": "right",
+    "positionY": "top",
+    "layer": "overlay",
+    "control-center-margin-top": 5,
+    "control-center-margin-bottom": 5,
+    "control-center-margin-right": 10,
+    "control-center-margin-left": 10,
+    "notification-window-width": 400,
+    "transition-time": 200,
+    "hide-on-clear": false,
+    "hide-on-action": false,
+    "text-empty": "No Notifications",
+    "control-center-width": 350,
+    "widgets": [
+        "buttons-grid",
+        "volume",
+        "backlight",
+        "title",
+        "notifications"
+    ],
+    "widget-config": {
+        "title": {
+            "text": "Notifications",
+            "clear-all-button": true,
+            "button-text": "󰎟 Clear All"
+        },
+        "buttons-grid": {
+            "buttons-per-row": 4,
+            "actions": [
+                {
+                    "label": "󰤨",
+                    "type": "toggle",
+                    "command": "swaync-btn wifi run",
+                    "update-command": "swaync-btn wifi status"
+                },
+                {
+                    "label": "󰂯",
+                    "type": "toggle",
+                    "command": "swaync-btn bt run",
+                    "update-command": "swaync-btn bt status"
+                },
+                {
+                    "label": "󰀝",
+                    "type": "toggle",
+                    "command": "swaync-btn airplane run",
+                    "update-command": "swaync-btn airplane status"
+                },
+                {
+                    "label": "󰂛",
+                    "type": "toggle",
+                    "command": "swaync-btn dnd run",
+                    "update-command": "swaync-btn dnd status"
+                },
+                {
+                    "label": "󰕾",
+                    "type": "toggle",
+                    "command": "swaync-btn audio run",
+                    "update-command": "swaync-btn audio status"
+                },
+                {
+                    "label": "󰔎",
+                    "type": "toggle",
+                    "command": "swaync-btn dark run",
+                    "update-command": "swaync-btn dark status"
+                },
+                {
+                    "label": "󰒳",
+                    "type": "toggle",
+                    "command": "swaync-btn idle run",
+                    "update-command": "swaync-btn idle status"
+                },
+                {
+                    "label": "󰁹",
+                    "type": "toggle",
+                    "command": "swaync-btn power run",
+                    "update-command": "swaync-btn power status"
+                }
+            ]
+        },
+        "volume": {
+            "label": "",
+            "show-per-app": true
+        },
+        "backlight": {
+            "label": "󰃠",
+            "device": "nvidia_0"
+        }
+    }
+}

@@ -67,6 +67,7 @@ binds {
     // Apps
     Mod+T { spawn "foot"; }
     Mod+D { spawn "rofi" "-show" "drun"; }
+    Mod+N { spawn "swaync-client" "-t"; }
 
     // Windows
     Mod+Q { close-window; }
@@ -121,6 +122,8 @@ binds {
     // Brightness
     XF86MonBrightnessUp   allow-when-locked=true { spawn "swayosd-client" "--brightness" "raise"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn "swayosd-client" "--brightness" "lower"; }
+
+    Mod+Alt+L { spawn "hyprlock"; }
 
     Mod+Shift+E { quit; }
 }
