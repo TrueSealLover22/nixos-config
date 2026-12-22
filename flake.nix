@@ -19,16 +19,14 @@
     {
       nixpkgs,
       home-manager,
-      awww,
-      freesmlauncher,
       ...
     }@inputs:
     {
       nixosConfigurations.LOQ15Nix = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
-        specialArgs = { inherit inputs freesmlauncher; };
+        specialArgs = { inherit inputs; };
         modules = [
-          ./configuration.nix
+          ./hosts/LOQ15Nix/default.nix
           home-manager.nixosModules.home-manager
           {
             home-manager = {
@@ -36,7 +34,7 @@
               useUserPackages = true;
               extraSpecialArgs = { inherit inputs; };
               backupFileExtension = "backup";
-              users.limerence = import ./home/home.nix;
+              users.limerence = import ./modules/home/default.nix;
             };
           }
         ];
