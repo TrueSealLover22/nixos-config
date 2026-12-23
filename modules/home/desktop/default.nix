@@ -5,7 +5,7 @@
     ./niri/default.nix
     ./waybar/default.nix
     ./rofi/default.nix
-    ./swaync/default.nix
+    ./mako/default.nix
     ./screenshot.nix
     ./foot/default.nix
     ./zsh/default.nix

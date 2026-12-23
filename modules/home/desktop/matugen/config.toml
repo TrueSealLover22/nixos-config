@@ -13,10 +13,10 @@ output_path = '~/.config/rofi/colors.rasi'
 input_path = '~/.config/matugen/templates/niri.kdl'
 output_path = '~/.config/niri/colors.kdl'
 
-[templates.swaync]
-input_path = "~/.config/matugen/templates/swaync.css"
-output_path = "~/.config/swaync/theme.css"
-post_hook = "swaync-client --reload-css"
+[templates.mako]
+input_path = "~/.config/matugen/templates/mako-colors"
+output_path = "~/.config/mako/colors"
+post_hook = "makoctl reload"
 
 [templates.swayosd]
 input_path  = "~/.config/matugen/templates/swayosd.css"
