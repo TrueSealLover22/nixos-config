@@ -1,0 +1,74 @@
+:root {
+  --matugen-primary: {{colors.primary.dark.hex}};
+  --matugen-secondary: {{colors.secondary.dark.hex}};
+  --matugen-tertiary: {{colors.tertiary.dark.hex}};
+
+  --matugen-background: {{colors.surface.dark.hex}};
+  --matugen-surface: {{colors.surface_container.dark.hex}};
+  --matugen-surface-high: {{colors.surface_container_high.dark.hex}};
+
+  --matugen-text: {{colors.on_surface.dark.hex}};
+  --matugen-muted: {{colors.on_surface_variant.dark.hex}};
+  --matugen-outline: {{colors.outline.dark.hex}};
+
+  /* Firefox UI */
+  --toolbar-bgcolor: var(--matugen-background) !important;
+  --toolbar-color: var(--matugen-text) !important;
+
+  --lwt-accent-color: var(--matugen-background) !important;
+  --lwt-text-color: var(--matugen-text) !important;
+
+  --tab-selected-bgcolor: var(--matugen-surface) !important;
+  --tab-selected-textcolor: var(--matugen-text) !important;
+
+  --border-radius-small: 0px !important;
+  --border-radius-medium: 0px !important;
+  --border-radius-large: 0px !important;
+  --tab-border-radius: 0px !important;
+  --toolbarbutton-border-radius: 0px !important;
+
+  #tabbrowser-tabbox,
+  #tabbrowser-tabpanels,
+  .browserContainer,
+  .browserStack,
+  .browserStack > browser,
+  .tab-background {
+  border-radius: 0 !important;
+}
+
+/* Navigation toolbar */
+#nav-bar,
+#PersonalToolbar {
+  background: var(--matugen-background) !important;
+  color: var(--matugen-text) !important;
+}
+
+/* Address bar */
+#urlbar-background {
+  background: var(--matugen-surface) !important;
+  border: 1px solid var(--matugen-outline) !important;
+  border-radius: 10px !important;
+}
+
+/* Selected tab */
+.tabbrowser-tab[selected] .tab-background {
+  background: var(--matugen-surface) !important;
+  border-radius: 8px !important;
+}
+
+/* Inactive tabs */
+.tabbrowser-tab:not([selected]) .tab-background {
+  background: transparent !important;
+}
+
+/* Toolbar buttons */
+toolbarbutton {
+  color: var(--matugen-text) !important;
+}
+
+/* Menus */
+menupopup,
+panel {
+  --panel-background: var(--matugen-surface) !important;
+  --panel-color: var(--matugen-text) !important;
+}

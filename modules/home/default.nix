@@ -1,5 +1,6 @@
 {
   pkgs,
+  inputs,
   ...
 }:
 
@@ -18,6 +19,16 @@
       user.name = "limerence";
       user.email = "andiahmadfahryza@gmail.com";
     };
+  };
+
+  programs.opencode = {
+    enable = true;
+    package = inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  };
+
+  programs.starship = {
+    enable = true;
+    enableZshIntegration = true;
   };
 
   services.swayosd.enable = true;

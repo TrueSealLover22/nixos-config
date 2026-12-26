@@ -1,9 +1,9 @@
 {
     "layer": "top",
-    "position": "top",
+    "position": "bottom",
     "height": 28,
-    "width": 1400,
-    "margin-top": 8,
+    "width": 1100,
+    "margin-bottom": 8,
     "spacing": 8,
     "modules-left": [
         "niri/workspaces",

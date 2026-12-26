@@ -19,7 +19,10 @@
     unzip
     nvtop
     pciutils
-    tesseract
+    cava
+    cmatrix
+    cbonsai
+    tty-clock
 
     # development
     python3
@@ -29,8 +32,6 @@
     gnumake
     netbeans
     jdk25
-    opencode
-    qt6.qtdeclarative
 
     # desktop (niri session)
     rofi

@@ -8,6 +8,8 @@
 
     freesmlauncher.url = "github:FreesmTeam/FreesmLauncher";
 
+    opencode.url = "github:anomalyco/opencode";
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";

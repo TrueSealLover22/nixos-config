@@ -31,6 +31,10 @@ output_path = '~/.config/hypr/hyprlock-colors.conf'
 input_path = '~/.config/matugen/templates/foot.ini'
 output_path = '~/.config/foot/colors.ini'
 
+[templates.firefox]
+input_path = "~/.config/matugen/templates/firefox.css"
+output_path = "~/.config/firefox/matugen.css"
+
 [templates.vesktop]
 input_path = "~/.config/matugen/templates/vesktop.css"
 output_path = "~/.config/vesktop/themes/matugen-tui.theme.css"
@@ -39,6 +43,10 @@ output_path = "~/.config/vesktop/themes/matugen-tui.theme.css"
 input_path = '~/.config/matugen/templates/btop.theme'
 output_path = '~/.config/btop/themes/matugen.theme'
 post_hook = 'pkill -SIGUSR2 btop || true'
+
+[templates.starship]
+input_path = '~/.config/matugen/templates/starship.toml'
+output_path = '~/.config/starship.toml'
 
 [templates.yazi]
 input_path = '~/.config/matugen/templates/yazi-theme.toml'

@@ -22,7 +22,6 @@
     dconf.enable = true; # needed by home-manager dconf.settings without a DE
     zsh.enable = true;
     zoxide.enable = true;
-    starship.enable = true;
     direnv.enable = true;
     localsend.enable = true;
     git = {

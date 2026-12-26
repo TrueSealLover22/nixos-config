@@ -3,6 +3,8 @@ input {
         xkb {
             layout "us"
         }
+        repeat-delay 100  // ms to hold before repeating (default 600)
+        repeat-rate 50
     }
     touchpad {
         tap
@@ -27,7 +29,7 @@ layout {
 
     focus-ring {
         on
-        width 4
+        width 2
     }
 
     border {
