@@ -48,4 +48,7 @@
       serif = [ "GohuFont" ];
     };
   };
+
+  # Temporary
+  documentation.doc.enable = false;
 }

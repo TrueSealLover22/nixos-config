@@ -3,7 +3,7 @@ input {
         xkb {
             layout "us"
         }
-        repeat-delay 100  // ms to hold before repeating (default 600)
+        repeat-delay 200  // ms to hold before repeating (default 600)
         repeat-rate 50
     }
     touchpad {
@@ -25,16 +25,29 @@ output "eDP-1" {
 }
 
 layout {
-    gaps 8
+    gaps 12
 
     focus-ring {
-        on
-        width 2
+        off
     }
 
     border {
         on
-        width 3
+        width 4
+    }
+
+    shadow {
+        on
+        softness 0
+        spread 4
+        offset x=0 y=0
+    }
+
+    struts {
+      left 16
+      right 16
+      top 16
+      bottom 16
     }
 }
 

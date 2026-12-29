@@ -1,5 +1,11 @@
 # modules/home/desktop/hyprlock/default.nix
-_: {
+{ config, lib, ... }:
+
+{
+  systemd.user.services.hyprlock = {
+    Unit.Description = "Hyprlock screen locker";
+    Service.ExecStart = lib.getExe config.programs.hyprlock.package;
+  };
   programs.hyprlock = {
     enable = true;
     settings = {

@@ -1,5 +1,13 @@
 _:
 
+let
+  inner = 60; # width between the two corners
+  esc = builtins.fromJSON ''"\u001b"'';
+  line = builtins.concatStringsSep "" (builtins.genList (_: "─") inner);
+  # 13 = width of "│ LABEL     │"
+  gap = inner + 1 - 13;
+  row = label: "{#cyan}│ ${label}│${esc}[${toString gap}C{#blue}│${esc}[${toString (gap + 1)}D";
+in
 {
   programs.fastfetch = {
     enable = true;
@@ -18,136 +26,135 @@ _:
 
       display = {
         separator = " ";
-        key.width = 12;
       };
 
       modules = [
         {
           type = "custom";
-          format = "{#blue}╭────────────────────────────────────────╮";
+          format = "{#blue}╭${line}╮";
         }
 
         {
           type = "title";
-          key = "{#cyan}│ USER      │";
+          key = row "USER      ";
         }
 
         {
           type = "custom";
-          format = "{#blue}├────────────────────────────────────────┤";
+          format = "{#blue}├${line}┤";
         }
 
         # --- System & OS ---
         {
           type = "os";
-          key = "{#cyan}│ OS        │";
+          key = row "OS        ";
         }
 
         {
           type = "host";
-          key = "{#cyan}│ HOST      │";
+          key = row "HOST      ";
         }
 
         {
           type = "kernel";
-          key = "{#cyan}│ KERNEL    │";
+          key = row "KERNEL    ";
         }
 
         {
           type = "uptime";
-          key = "{#cyan}│ UPTIME    │";
+          key = row "UPTIME    ";
         }
 
         {
           type = "packages";
-          key = "{#cyan}│ PACKAGES  │";
+          key = row "PACKAGES  ";
         }
 
         {
           type = "custom";
-          format = "{#blue}├────────────────────────────────────────┤";
+          format = "{#blue}├${line}┤";
         }
 
         # --- Desktop & Environment ---
         {
           type = "shell";
-          key = "{#cyan}│ SHELL     │";
+          key = row "SHELL     ";
         }
 
         {
           type = "terminal";
-          key = "{#cyan}│ TERMINAL  │";
+          key = row "TERMINAL  ";
         }
 
         {
           type = "de";
-          key = "{#cyan}│ DE        │";
+          key = row "DE        ";
         }
 
         {
           type = "wm";
-          key = "{#cyan}│ WM        │";
+          key = row "WM        ";
         }
 
         {
           type = "theme";
-          key = "{#cyan}│ THEME     │";
+          key = row "THEME     ";
         }
 
         {
           type = "icons";
-          key = "{#cyan}│ ICONS     │";
+          key = row "ICONS     ";
         }
 
         {
           type = "font";
-          key = "{#cyan}│ FONT      │";
+          key = row "FONT      ";
         }
 
         {
           type = "custom";
-          format = "{#blue}├────────────────────────────────────────┤";
+          format = "{#blue}├${line}┤";
         }
 
         # --- Hardware & Network ---
         {
           type = "cpu";
-          key = "{#cyan}│ CPU       │";
+          key = row "CPU       ";
         }
 
         {
           type = "gpu";
-          key = "{#cyan}│ GPU       │";
+          key = row "GPU       ";
         }
 
         {
           type = "memory";
-          key = "{#cyan}│ MEMORY    │";
+          key = row "MEMORY    ";
         }
 
         {
           type = "swap";
-          key = "{#cyan}│ SWAP      │";
+          key = row "SWAP      ";
         }
 
         {
           type = "disk";
-          key = "{#cyan}│ DISK      │";
+          key = row "DISK      ";
         }
 
         {
           type = "battery";
-          key = "{#cyan}│ BATTERY   │";
+          key = row "BATTERY   ";
         }
 
         {
           type = "localip";
-          key = "{#cyan}│ LOCAL IP  │";
+          key = row "LOCAL IP  ";
         }
 
         {
           type = "custom";
-          format = "{#blue}╰────────────────────────────────────────╯";
+          format = "{#blue}╰${line}╯";
         }
 
         "break"

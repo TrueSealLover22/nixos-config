@@ -9,6 +9,7 @@
     ./desktop.nix
     ./services.nix
     ./users.nix
+    ./hardware.nix
     ./packages.nix
   ];
 }

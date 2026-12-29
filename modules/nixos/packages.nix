@@ -20,6 +20,7 @@
     nvtop
     pciutils
     cava
+    zk
     cmatrix
     cbonsai
     tty-clock
@@ -52,6 +53,7 @@
     mangohud
     lutris
     heroic
+    razer-cli
 
     # apps
     firefox
@@ -66,5 +68,6 @@
     obs-studio
     gimp
     inputs.freesmlauncher.packages.${pkgs.stdenv.hostPlatform.system}.freesmlauncher
+    polychromatic
   ];
 }
